@@ -252,11 +252,11 @@ char      *HwId = "03";
  */
 
 #define   PROJECT                       "LMS2012"
-#define   VERS                          1.09
+#define   VERS                          1.10
 
 //#define   RETAILVERS                                  //!< Retail version
-//#define   EDUCATIONVERS                               //!< Education version
-#define   DEVELOPERVERS                               //!< Developer version (telnet with password)
+#define   EDUCATIONVERS                               //!< Education version
+//#define   DEVELOPERVERS                               //!< Developer version (telnet with password)
 //#define   TESTVERS                      '1'           //!< Minor version (not shown if less than ASCII zero)
 
 

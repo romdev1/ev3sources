@@ -1131,6 +1131,15 @@ void      dLcdDrawBitmap(UBYTE *pImage,DATA8 Color,DATA16 X0,DATA16 Y0,IP pBitma
 
   DATA16  LcdByteIndex;
 
+  if (X0 < 0)
+  {
+    X0 = 0;
+  }
+  if (Y0 < 0)
+  {
+    Y0 = 0;
+  }
+
   if (pBitmap)
   {
 

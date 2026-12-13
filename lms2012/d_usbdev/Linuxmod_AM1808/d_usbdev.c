@@ -112,6 +112,13 @@ int usb_char_out_length = 0;
 #define     NPAGES        ((SHM_LENGTH + PAGE_SIZE - 1) / PAGE_SIZE)
 static void *kmalloc_ptr;
 
+/*
+ * EV3 1.10E: Composite USB Mass Storage (f_mass_storage from Linux 2.6.33-rc4
+ * with EV3 patches in f_mass_storage_ev3_additions.c) for MakeCode UF2 drive.
+ */
+static struct fsg_common *fsg_common;
+#include  "f_mass_storage.c"  // Patched Linux 2.6.33-rc4 drivers/usb/gadget/f_mass_storage.c
+
 #include  "usb_function.c"    // Specific USB functionality
 
 /*-------------------------------------------------------------------------*/
@@ -335,6 +342,7 @@ static int zero_bind(struct usb_composite_dev *cdev)
   int     gcnum;
   struct usb_gadget *gadget = cdev->gadget;
   int     id;
+  struct fsg_config fsg_cfg;
 
   /* Allocate string descriptor numbers ... note that string
    * contents can be overridden by the composite_dev glue.
@@ -362,6 +370,12 @@ static int zero_bind(struct usb_composite_dev *cdev)
   strings_dev[STRING_SERIAL_IDX].id = id;
   device_desc.iSerialNumber = id;
 
+  /* EV3 1.10E: Initialize composite Mass Storage common state */
+  fsg_config_from_params(&fsg_cfg, &fsg_mod_data);
+  fsg_common = fsg_common_init(NULL, cdev, &fsg_cfg);
+  if (IS_ERR(fsg_common))
+    return PTR_ERR(fsg_common);
+
   setup_timer(&autoresume_timer, zero_autoresume, (unsigned long) cdev);
 
   rudolf_add(cdev, autoresume != 0);
@@ -381,6 +395,8 @@ static int zero_bind(struct usb_composite_dev *cdev)
       longname, gadget->name);
     device_desc.bcdDevice = cpu_to_le16(0x9999);
   }
+
+  fsg_common_put(fsg_common);
   return 0;
 }
 
@@ -516,6 +532,26 @@ static ssize_t Device1Read(struct file *File,char *Buffer,size_t Count,loff_t *O
   return (BytesRead);
 }
 
+/*
+ * EV3 1.10E: ioctl used by uf2d to inject a 1024-byte HID command packet
+ * into usb_char_buffer_out as if received from the USB host.
+ * _IOW('t', 'l', char[MAX_EP_SIZE]) == 0x4400746c
+ */
+#define EV3_USBDEV_IOCTL_INJECT  _IOW('t', 'l', char[MAX_EP_SIZE])
+
+static int Device1Ioctl(struct inode *inode, struct file *file, unsigned int cmd, unsigned long arg)
+{
+  if (cmd != EV3_USBDEV_IOCTL_INJECT)
+    return -EINVAL;
+
+  if (copy_from_user(usb_char_buffer_out, (const void __user *)arg, MAX_EP_SIZE))
+  {
+    /* copy_from_user zeroes destination on fault; original ignores return value */
+  }
+  usb_char_out_length = MAX_EP_SIZE;
+  return 0;
+}
+
 static int Device1Mmap(struct file *filp, struct vm_area_struct *vma)
 {
    int ret;
@@ -534,6 +570,7 @@ static    const struct file_operations Device1Entries =
   .owner        = THIS_MODULE,
   .read         = Device1Read,
   .write        = Device1Write,
+  .ioctl        = Device1Ioctl,
   .mmap         = Device1Mmap
 };
 
