@@ -30,7 +30,7 @@
 #ifndef   BYTECODES_H_
 #define   BYTECODES_H_
 
-#define   BYTECODE_VERSION              1.09
+#define   BYTECODE_VERSION              1.10
 
 /*! \page system
  *

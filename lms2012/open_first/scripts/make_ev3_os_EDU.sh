@@ -32,8 +32,12 @@ cp -r  $PATH1/$PATH3/* $PATH4/
 cp -r $PATH1/lmssrc/Brick\ Datalog/Brick\ Datalog $PATH4/apps/
 
 cp $PATH1/$PATH2/fstab /mnt/tmpdrv_fs/etc/
-mkdir /mnt/tmpdrv_fs/media/card
-mkdir /mnt/tmpdrv_fs/media/usb
+cp $PATH1/$PATH2/rootfs_overlay/etc/init.d/ev3init.sh /mnt/tmpdrv_fs/etc/init.d/ev3init.sh
+chmod 755 /mnt/tmpdrv_fs/etc/init.d/ev3init.sh
+rm -f /mnt/tmpdrv_fs/lib/modules/2.6.33-rc4/kernel/drivers/net/wireless/edimax01.ko
+cp $PATH1/$PATH2/rootfs_overlay/lib/modules/2.6.33-rc4/kernel/drivers/net/wireless/rtl8192cu.ko /mnt/tmpdrv_fs/lib/modules/2.6.33-rc4/kernel/drivers/net/wireless/rtl8192cu.ko
+mkdir -p /mnt/tmpdrv_fs/media/card
+mkdir -p /mnt/tmpdrv_fs/media/usb
 
 mv $PATH4/apps /mnt/tmpdrv_ud/
 mv $PATH4/prjs /mnt/tmpdrv_ud/
@@ -69,6 +73,8 @@ echo "EV3" > $PATH5/hostname
 
 chmod 755 $PATH4
 chmod 755 $PATH4/../lms2012
+chmod 755 $PATH4/sys/uf2d
+chmod 755 $PATH4/sys/init
 find $PATH4/tools/* -type f -name '*.*' -exec chmod 644 {} \;
 find $PATH4/sys/mod/* -type f -name '*.*' -exec chmod 644 {} \;
 find $PATH4/sys/ui/* -type f -name '*.*' -exec chmod 644 {} \;

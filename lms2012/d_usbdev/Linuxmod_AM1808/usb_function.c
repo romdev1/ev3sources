@@ -568,6 +568,8 @@ static int rudolf_bind_config(struct usb_configuration *c)
   rudolf->function.disable = f_rudolf_disable;
 
   status = usb_add_function(c, &rudolf->function);
+  if (!status)
+    status = fsg_add(c->cdev, c, fsg_common);
   if (status)
     kfree(rudolf);
   return status;
